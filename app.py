@@ -49,10 +49,10 @@ for tab,(title,key) in zip(st.tabs([x[0] for x in fields]),fields):
         for val,name in labels[key].items():
             if val not in grouped.index: continue
             g=grouped.loc[val]
-            rows.append({'항목':name+(' · 나의 선택' if val==base[key] else ''),'연봉':float(g[stat]),'표본 수':int(g['size']),'구분':'선택 범주' if val==base[key] else '다른 범주'})
+            rows.append({'항목':name,'연봉':float(g[stat]),'표본 수':int(g['size']),'구분':'선택 범주' if val==base[key] else '다른 범주'})
         rows.append({'항목':'나의 예상 연봉','연봉':prediction,'표본 수':None,'구분':'모델 예측'})
         frame=pd.DataFrame(rows)
-        chart=alt.Chart(frame).mark_bar(cornerRadiusEnd=3).encode(x=alt.X('연봉:Q',title='연봉 (USD)',axis=alt.Axis(format='$,.0f',tickCount=5),scale=alt.Scale(zero=True)),y=alt.Y('항목:N',sort=frame['항목'].tolist(),title=None,axis=alt.Axis(labelLimit=240,labelFontSize=13)),color=alt.Color('구분:N',scale=alt.Scale(domain=['선택 범주','다른 범주','모델 예측'],range=['#2D5898','#B1B7BF','#709ACD']),legend=None),tooltip=[alt.Tooltip('항목:N'),alt.Tooltip('연봉:Q',format='$,.0f'),alt.Tooltip('표본 수:Q',format='.0f')]).properties(height=max(180,42*len(rows)))
+        chart=alt.Chart(frame).mark_bar(cornerRadiusEnd=3).encode(x=alt.X('연봉:Q',title='연봉 (USD)',axis=alt.Axis(format='$,.0f',tickCount=5),scale=alt.Scale(zero=True)),y=alt.Y('항목:N',sort=frame['항목'].tolist(),title=None,axis=alt.Axis(labelLimit=240,labelFontSize=13,labelColor=alt.ExprRef(expr=f"datum.label === {__import__('json').dumps(labels[key][base[key]], ensure_ascii=False)} ? '#2D5898' : '#68717D'"),labelFontWeight=alt.ExprRef(expr=f"datum.label === {__import__('json').dumps(labels[key][base[key]], ensure_ascii=False)} ? 'bold' : 'normal'"))),color=alt.Color('구분:N',scale=alt.Scale(domain=['선택 범주','다른 범주','모델 예측'],range=['#2D5898','#B1B7BF','#709ACD']),legend=None),tooltip=[alt.Tooltip('항목:N'),alt.Tooltip('연봉:Q',format='$,.0f'),alt.Tooltip('표본 수:Q',format='.0f')]).properties(height=max(180,42*len(rows)))
         st.altair_chart(chart,use_container_width=True)
         if base[key] in grouped.index:
             g=grouped.loc[base[key]]; value=float(g[stat]); count=int(g['size'])
